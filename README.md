@@ -25,6 +25,41 @@ node alt-fit.mjs route.json --json
 
 Use `-` to read JSON from stdin. Exit codes are `0` for a fit, `1` for oversized, `2` for invalid or unsupported input. The demo uses synthetic addresses and opaque data.
 
+## Explore real swaps
+
+Run `node visualise.mjs > AltFit.html` and open the resulting file in a browser. Select one of eight signed Jupiter swaps, change the byte allowance or open your own planner JSON. No server or network is needed. The slider adds a hypothetical number of wire bytes to each layout. It does not recompile an instruction.
+
+**Mainnet replay · 22 April 2026** — All eight successful swaps matched their signed wire lengths. Seven were already as small as possible with the observed addresses. One went from **596 to 593 bytes** by dropping a table that supplied just one key. Greedy matched exact search on all eight. Three transactions would have exceeded 1,232 bytes with all addresses inline.
+
+| Jupiter route | On chain | Greedy | Exact | All inline |
+| --- | ---: | ---: | ---: | ---: |
+| [1](https://solscan.io/tx/66NAH8RtPGibQg7MQFr2J9fhTz5uEV3TQj2gKyZZjDw5BHS9QpniknGCuAKdiyev1o2m3KHm9DKfo62TeMDB2RDb) | 614 | 614 | 614 | 1073 |
+| [21](https://solscan.io/tx/TyswJcg75PHaMK4sjQ4XV7afimaaviEUXRbbiEWno9D3PMLHh5PTPuPq646ntSPijJxPQvuHAeRnwMcJi43DZyu) | 604 | 604 | 604 | 1091 |
+| [7](https://solscan.io/tx/4DPfdCKCd3MLtWTUnBa2LSEXRjXo2nF79R4ediFuTL2sU38DfETX1c6yhAk6KofGhjdPEBGJtrzh8QZEiFvwe7Ng) | 1145 | 1145 | 1145 | 1908 |
+| [8](https://solscan.io/tx/5HFr6ezvdgYu86kEJfbgWhu8DJ7aZDzD24FkGWLRAjU4FDNJdFeyJooyqvRHm783B1eCSQ5Sc9ifaBntZ7FzEtqj) | 596 | 593 | 593 | 1297 |
+| [unknown 2](https://solscan.io/tx/2XD6vAGjFsEzFu9zhS5QFgjZ65yGaJEDgZUXUaWQoSdvu3bbAxxT2wtG8wXsbRCTKGEBscxhx36pi9qejSFp8Htj) | 843 | 843 | 843 | 1026 |
+| [unrecognized 1](https://solscan.io/tx/45rnX5RNF7X1uRiQJ6kaowaJRWoH8BTrVE1N1gVsVZdYvLMAXBpGV1B9NL2n4AFyPTkaGZA15DL3C4y6fjxtAVCh) | 433 | 433 | 433 | 737 |
+| [with ata 1](https://solscan.io/tx/39Z6bau2bQpY8kf67qNBZiLeA7zYS1SYyEzFjDa4w4fxc7XvRAU5HmXxjMDUmcYU5HTRoRa92CBs9MDi8viWh32T) | 647 | 647 | 647 | 861 |
+| [with ata 3](https://solscan.io/tx/UnpVKhTh4nUF5jeScP1qAWLPK8UuHFXfsEoUaDe31W4DP88jFXHpGDeMK14HQVZesArxpC69N9S3DcYECKGjhZZ) | 1113 | 1113 | 1113 | 1848 |
+
+The [pinned archive](https://github.com/jowency-me/solana-tx-parser/tree/71ba8bd960b2a7c74a5f9cec69f2ed597dedc1ca/testdata/transactions) contains 11 files matching `jupiter_route_*.json`. Three failed executions were excluded. The eight remaining signatures, slots and success statuses were checked on Solscan. This small sample spans 801 slots from first to last. It cannot establish a typical savings rate.
+
+[Replay code](replay.mjs) checks Ed25519 signatures against the original v0 message and compares the measured wire length with the reconstructed supplied layout. The RPC metadata supplies the loaded addresses. Only the slots actually used by that transaction are known. The replay fills all other table positions with the ineligible payer to preserve indices without assuming additional coverage. The signature authenticates the message, not the external address metadata. [Results and hashes](routes.json)
+
+```sh
+# Fetch the pinned public archive and check the expected result digest
+node replay.mjs --archive
+
+# Or supply a directory containing the 11 pinned JSON files
+node replay.mjs --archive ./testdata/transactions
+
+# Inspect a successful v0 getTransaction response with base64 encoding
+node replay.mjs transaction.json
+node replay.mjs transaction.json --input > observed.json
+```
+
+Use the exported input for sizing only. The replay expects a standard compiled message without unused static keys, complete loaded addresses and the account limits below. Nothing is signed or broadcast.
+
 ## Bring your own instructions
 
 Pass the **final** instruction list, including compute budget, setup, cleanup and any tips. Use a v0 payer, the uncompiled instruction objects and an ordered address array for each table. Keep the original table order within each array so index 0 stays index 0. Supply only tables and addresses available at the intended slot.
@@ -47,7 +82,7 @@ Each instruction has `programId` (base58), `accounts` (array of `{ pubkey, isSig
 
 Pass the chosen tables to your compiler. The reported writable and read-only indices show membership. Let your SDK order the accounts, compile again and check the serialized length before signing. Never edit a signed transaction in place.
 
-## Benchmark
+## Synthetic benchmark
 
 1,000 deterministic **synthetic** transactions, seed 402. Each row uses exactly the same inputs.
 
