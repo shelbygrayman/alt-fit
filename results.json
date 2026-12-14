@@ -1,0 +1,177 @@
+{
+  "synthetic": true,
+  "seed": 402,
+  "corpusSHA256": "2792635c571ba00d8fa2a2f378af7d07324978823358820616ed22a58d5e7a32",
+  "plansSHA256": "395eeed73b4f9d53a3f389b14e8f3a01256cb97c6675efb27cbe731c3253a556",
+  "runtime": "v24.24.0",
+  "platform": "linux",
+  "arch": "x64",
+  "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
+  "runsMs": [
+    147.973,
+    130.513,
+    135.756,
+    127.247,
+    174.25,
+    138.068,
+    150.683
+  ],
+  "medianMs": 138.068,
+  "overall": {
+    "cases": 1000,
+    "inline": {
+      "fits": 113,
+      "meanBytes": 1828.031,
+      "optimalSmaller": 996,
+      "extraFitsWithOptimal": 511,
+      "maxBytesSaved": 1603
+    },
+    "supplied": {
+      "fits": 599,
+      "meanBytes": 1161.495,
+      "optimalSmaller": 611,
+      "extraFitsWithOptimal": 25,
+      "maxBytesSaved": 139
+    },
+    "greedy": {
+      "fits": 620,
+      "meanBytes": 1143.497,
+      "optimalSmaller": 93,
+      "extraFitsWithOptimal": 4,
+      "maxBytesSaved": 65
+    },
+    "optimal": {
+      "fits": 624,
+      "meanBytes": 1141.378,
+      "optimalSmaller": 0,
+      "extraFitsWithOptimal": 0,
+      "maxBytesSaved": 0
+    }
+  },
+  "byMode": {
+    "disjoint": {
+      "cases": 250,
+      "inline": {
+        "fits": 33,
+        "meanBytes": 1781.492,
+        "optimalSmaller": 250,
+        "extraFitsWithOptimal": 175,
+        "maxBytesSaved": 1603
+      },
+      "supplied": {
+        "fits": 208,
+        "meanBytes": 905.288,
+        "optimalSmaller": 1,
+        "extraFitsWithOptimal": 0,
+        "maxBytesSaved": 12
+      },
+      "greedy": {
+        "fits": 208,
+        "meanBytes": 905.24,
+        "optimalSmaller": 0,
+        "extraFitsWithOptimal": 0,
+        "maxBytesSaved": 0
+      },
+      "optimal": {
+        "fits": 208,
+        "meanBytes": 905.24,
+        "optimalSmaller": 0,
+        "extraFitsWithOptimal": 0,
+        "maxBytesSaved": 0
+      }
+    },
+    "sparse": {
+      "cases": 250,
+      "inline": {
+        "fits": 28,
+        "meanBytes": 1864.536,
+        "optimalSmaller": 246,
+        "extraFitsWithOptimal": 25,
+        "maxBytesSaved": 788
+      },
+      "supplied": {
+        "fits": 50,
+        "meanBytes": 1593.216,
+        "optimalSmaller": 218,
+        "extraFitsWithOptimal": 3,
+        "maxBytesSaved": 105
+      },
+      "greedy": {
+        "fits": 52,
+        "meanBytes": 1577.9,
+        "optimalSmaller": 9,
+        "extraFitsWithOptimal": 1,
+        "maxBytesSaved": 28
+      },
+      "optimal": {
+        "fits": 53,
+        "meanBytes": 1577.404,
+        "optimalSmaller": 0,
+        "extraFitsWithOptimal": 0,
+        "maxBytesSaved": 0
+      }
+    },
+    "mixed": {
+      "cases": 250,
+      "inline": {
+        "fits": 20,
+        "meanBytes": 1871.968,
+        "optimalSmaller": 250,
+        "extraFitsWithOptimal": 120,
+        "maxBytesSaved": 1436
+      },
+      "supplied": {
+        "fits": 136,
+        "meanBytes": 1206.264,
+        "optimalSmaller": 187,
+        "extraFitsWithOptimal": 4,
+        "maxBytesSaved": 108
+      },
+      "greedy": {
+        "fits": 139,
+        "meanBytes": 1183.78,
+        "optimalSmaller": 28,
+        "extraFitsWithOptimal": 1,
+        "maxBytesSaved": 34
+      },
+      "optimal": {
+        "fits": 140,
+        "meanBytes": 1181.688,
+        "optimalSmaller": 0,
+        "extraFitsWithOptimal": 0,
+        "maxBytesSaved": 0
+      }
+    },
+    "dense": {
+      "cases": 250,
+      "inline": {
+        "fits": 32,
+        "meanBytes": 1794.128,
+        "optimalSmaller": 250,
+        "extraFitsWithOptimal": 191,
+        "maxBytesSaved": 1569
+      },
+      "supplied": {
+        "fits": 205,
+        "meanBytes": 941.212,
+        "optimalSmaller": 205,
+        "extraFitsWithOptimal": 18,
+        "maxBytesSaved": 139
+      },
+      "greedy": {
+        "fits": 221,
+        "meanBytes": 907.068,
+        "optimalSmaller": 56,
+        "extraFitsWithOptimal": 2,
+        "maxBytesSaved": 65
+      },
+      "optimal": {
+        "fits": 223,
+        "meanBytes": 901.18,
+        "optimalSmaller": 0,
+        "extraFitsWithOptimal": 0,
+        "maxBytesSaved": 0
+      }
+    }
+  }
+}
