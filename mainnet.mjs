@@ -5,7 +5,7 @@ import {writeFileSync, appendFileSync} from 'node:fs';
 import {pathToFileURL} from 'node:url';
 import {setTimeout as delay} from 'node:timers/promises';
 
-const first = 415000000;
+const first = 481451300;
 const target = 1000;
 const endpoints = ['https://api.mainnet.solana.com','https://solana-rpc.publicnode.com'];
 const hash = value => createHash('sha256').update(JSON.stringify(value)).digest('hex');
@@ -66,14 +66,14 @@ export function collect(blocks, limit=target) {
 
 async function sample(endpoint) {
   const slots=await rpc(endpoint,'getBlocks',[first,first+23,{commitment:'finalized'}]);
-  if (!slots.length || slots[0]!==first) throw Error('start block unavailable');
+  if (!slots.length) throw Error('start block unavailable');
   const blocks=[];
   let report;
   for(const slot of slots){
     await delay(1400);
     const block=await rpc(endpoint,'getBlock',[slot,{commitment:'finalized',encoding:'base64',
-      transactionDetails:'full',rewards:false,maxSupportedTransactionVersion:0}]);
-    if (!block?.transactions) throw Error('block unavailable');
+      transactionDetails:'full',rewards:false,maxSupportedTransactionVersion:1}]);
+    if (!block?.transactions) throw Error('block unavailable at '+slot);
     if (blocks.length && block.previousBlockhash!==blocks.at(-1).block.blockhash) throw Error('noncontiguous block history');
     blocks.push({slot,block});
     report=collect(blocks);
