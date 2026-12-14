@@ -2,6 +2,8 @@
 
 Find the smallest Solana v0 transaction you can build with the address lookup tables you already have. Run it locally before signing, or fail CI when even the best combination exceeds 1,232 bytes.
 
+[Solana Kit adapter](#solana-kit) · [1,000 signed transactions](#mainnet-benchmark) · [Interactive explorer](#explore-real-swaps)
+
 **One example** · The biggest table covers four accounts. Taking it first leaves two singletons. Two smaller tables cover all six accounts together.
 
 | Strategy | Bytes | Margin |
@@ -24,6 +26,66 @@ node alt-fit.mjs route.json --json
 ```
 
 Use `-` to read JSON from stdin. Exit codes are `0` for a fit, `1` for oversized, `2` for invalid or unsupported input. The demo uses synthetic addresses and opaque data.
+
+## Solana Kit
+
+Already have an unsigned v0 message in Node? Use the adapter before compression. Pass the full ordered arrays from available lookup tables and keep instruction data as bytes.
+
+```js
+import { getTransactionMessageSize } from '@solana/kit';
+import { fitKit } from './kit.mjs';
+
+const { message, report } = fitKit(originalMessage, addressesByLookupTableAddress);
+const bytes = getTransactionMessageSize(message);
+if (bytes !== report.optimal.bytes) throw Error('Unexpected compiled size');
+if (!report.optimal.fits) throw Error('Still over budget');
+console.log(bytes, report.optimal.headroom);
+```
+
+The returned message preserves fee payer, lifetime, signer references and instruction data. It assigns table addresses and original indices to eligible accounts. Keep the input uncompressed and sign only after recompilation and verification. No Solana package is required for the base CLI.
+
+### Reproduce the SDK check
+
+```sh
+npm install --no-save --ignore-scripts @solana/kit@6.1.0
+CHECK_KIT=1 node --test kit.test.mjs
+```
+
+Kit 6.1.0 matched all 1,001 inputs in the [verified run](https://github.com/shelbygrayman/alt-fit/actions/runs/49316885843). The test compares the planner with Kit's reported transaction size and the actual byte length of the unsigned transaction with signature slots. It uses the demo plus all 1,000 generated inputs. This measures encoding consistency. It does not test execution.
+
+### Send a reproducible example
+
+If Kit reports a different byte count, [open an issue](https://github.com/shelbygrayman/alt-fit/issues/new) with the Node and Kit versions, the expected and measured lengths, and a minimal synthetic input. Replace sensitive addresses and data while keeping duplicate keys, signer roles, table indices and data lengths consistent. Never include private keys, RPC credentials or unpublished signed transactions.
+
+## Mainnet benchmark
+
+**1,000 distinct signed Solana v0 transactions** across 47 finalized blocks, slots 481451300 through 481451346, on 14 December 2026. Every reconstructed layout matched the signed transaction size. The sample includes multiple programs and is not limited to Jupiter.
+
+| Measurement | Result |
+| --- | ---: |
+| Smaller than the recorded layout | 52 of 1,000 |
+| Total bytes saved | 189 |
+| Largest saving on one transaction | 24 bytes |
+| Smaller than greedy | 0 of 1,000 |
+| Would exceed 1,232 bytes with all keys inline | 261 of 1,000 |
+
+**Why greedy ties here.** A signed transaction records which table supplied each loaded address. Each address appears once. Replaying only those entries leaves no overlapping choices, so both strategies drop tables that load a single address. New builds can have overlapping candidate tables. The [synthetic benchmark](#synthetic-benchmark) tests that separate question.
+
+The run passed over 15,276 transactions of other versions, 1,485 failed transactions or missing metadata records and 6,057 v0 transactions without lookup addresses. There were no duplicates or unsupported layouts among the remaining records.
+
+Result digest · `1dcf65ceaf91bc7c753938dc42d2dcee5eeb90e685718cdcbb1611f9c63b6a6e`
+
+### How to repeat the mainnet sample
+
+```sh
+node mainnet.mjs
+```
+
+This command uses public read only RPC calls. It scans up to 96 finalized Solana slots starting at 481451300 and stops at the first 1,000 eligible transactions in block order. It selects successful v0 messages with at least one loaded address and complete metadata, checks the block links, verifies each signed message and checks its reconstructed size against the original bytes. Repeated signatures count once. RPC errors and a short sample fail the current command.
+
+See [the GitHub run](https://github.com/shelbygrayman/alt-fit/actions/runs/49316885843) and its downloadable mainnet results artifact (30 day retention). Run locally to regenerate `mainnet-results.json` while public endpoints still serve those blocks. Compare `summary.digest`, the SHA256 of the ordered result rows. Each row includes its signature, slot, original wire digest, table counts and byte totals.
+
+The sample covers a short interval across Solana programs. It includes only transactions that landed. The replay has only the lookup addresses that each transaction actually loaded. It cannot recover unused entries, alternate candidate tables or rejected transactions. Consequently this measures the cost of retaining observed tables, not a general estimate of savings on new routes. See the [Jupiter examples](#explore-real-swaps) for the reconstruction method.
 
 ## Explore real swaps
 
