@@ -1,0 +1,33 @@
+name: Verify alt-fit
+on: [push, pull_request]
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    strategy:
+      matrix:
+        node: [22, 24]
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: ${{ matrix.node }}
+          package-manager-cache: false
+      - run: node --test
+      - name: Reproduce byte counts and plan hashes
+        run: |
+          node bench.mjs > actual.json
+          node <<'JS'
+          const assert = require('node:assert/strict');
+          const saved = require('./results.json');
+          const actual = require('./actual.json');
+          for (const k of ['seed', 'corpusSHA256', 'plansSHA256', 'overall', 'byMode']) {
+            assert.deepEqual(actual[k], saved[k], k);
+          }
+          console.log(actual.overall);
+          JS
