@@ -1,0 +1,40 @@
+name: Mainnet and SDK benchmark
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/benchmark.yml']
+permissions:
+  contents: read
+jobs:
+  mainnet:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - run: node mainnet.mjs
+      - uses: actions/upload-artifact@v7
+        if: hashFiles('mainnet-results.json') != ''
+        with:
+          name: mainnet-results
+          path: mainnet-results.json
+          retention-days: 30
+  kit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - run: npm install --no-save --ignore-scripts --no-audit --no-fund @solana/kit@6.1.0
+      - run: CHECK_KIT=1 node --test kit.test.mjs
