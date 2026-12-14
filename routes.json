@@ -1,0 +1,137 @@
+{
+  "revision": "71ba8bd960b2a7c74a5f9cec69f2ed597dedc1ca",
+  "digest": "7179d3a575f99cf2415509e186f3fa9e9a90d1acada4746eac372865d3deb49b",
+  "records": [
+    {
+      "id": "1",
+      "slot": 415000713,
+      "signature": "66NAH8RtPGibQg7MQFr2J9fhTz5uEV3TQj2gKyZZjDw5BHS9QpniknGCuAKdiyev1o2m3KHm9DKfo62TeMDB2RDb",
+      "sha256": "374b6386f5b19a98ad02f386b267a47d9fe646bb5cd0b8b2921e0bdec372b40a",
+      "original": 614,
+      "inline": 1073,
+      "greedy": 614,
+      "optimal": 614,
+      "tables": 2,
+      "selected": 2
+    },
+    {
+      "id": "21",
+      "slot": 415000000,
+      "signature": "TyswJcg75PHaMK4sjQ4XV7afimaaviEUXRbbiEWno9D3PMLHh5PTPuPq646ntSPijJxPQvuHAeRnwMcJi43DZyu",
+      "sha256": "fe0c692ef61f10f8b6899c5e037178b16387f64ac56c7667dc99c69dbc5407c0",
+      "original": 604,
+      "inline": 1091,
+      "greedy": 604,
+      "optimal": 604,
+      "tables": 3,
+      "selected": 3
+    },
+    {
+      "id": "7",
+      "slot": 415000801,
+      "signature": "4DPfdCKCd3MLtWTUnBa2LSEXRjXo2nF79R4ediFuTL2sU38DfETX1c6yhAk6KofGhjdPEBGJtrzh8QZEiFvwe7Ng",
+      "sha256": "57a6ed464ea269f6b9a703f477775d909d0739b5ed730e50f201f7c6e582b988",
+      "original": 1145,
+      "inline": 1908,
+      "greedy": 1145,
+      "optimal": 1145,
+      "tables": 4,
+      "selected": 4
+    },
+    {
+      "id": "8",
+      "slot": 415000801,
+      "signature": "5HFr6ezvdgYu86kEJfbgWhu8DJ7aZDzD24FkGWLRAjU4FDNJdFeyJooyqvRHm783B1eCSQ5Sc9ifaBntZ7FzEtqj",
+      "sha256": "30bec66879448cf14ec355df4dcc5e7adec440720735e388d46b552f81f07554",
+      "original": 596,
+      "inline": 1297,
+      "greedy": 593,
+      "optimal": 593,
+      "tables": 4,
+      "selected": 3
+    },
+    {
+      "id": "unknown_2",
+      "slot": 415000675,
+      "signature": "2XD6vAGjFsEzFu9zhS5QFgjZ65yGaJEDgZUXUaWQoSdvu3bbAxxT2wtG8wXsbRCTKGEBscxhx36pi9qejSFp8Htj",
+      "sha256": "81583cb8384d25a4d41f4eef8e35cd316a33d95852440390deb0f28f22657d24",
+      "original": 843,
+      "inline": 1026,
+      "greedy": 843,
+      "optimal": 843,
+      "tables": 1,
+      "selected": 1
+    },
+    {
+      "id": "unrecognized_1",
+      "slot": 415000017,
+      "signature": "45rnX5RNF7X1uRiQJ6kaowaJRWoH8BTrVE1N1gVsVZdYvLMAXBpGV1B9NL2n4AFyPTkaGZA15DL3C4y6fjxtAVCh",
+      "sha256": "ae28d9076e2dc37d697dac1c038e1099094a028460756707954cd355a22df478",
+      "original": 433,
+      "inline": 737,
+      "greedy": 433,
+      "optimal": 433,
+      "tables": 2,
+      "selected": 2
+    },
+    {
+      "id": "with_ata_1",
+      "slot": 415000616,
+      "signature": "39Z6bau2bQpY8kf67qNBZiLeA7zYS1SYyEzFjDa4w4fxc7XvRAU5HmXxjMDUmcYU5HTRoRa92CBs9MDi8viWh32T",
+      "sha256": "f020f15e01bfd4beda8e0a7a47e7a84b7664318002431224bc2ce627b6751b1f",
+      "original": 647,
+      "inline": 861,
+      "greedy": 647,
+      "optimal": 647,
+      "tables": 1,
+      "selected": 1
+    },
+    {
+      "id": "with_ata_3",
+      "slot": 415000801,
+      "signature": "UnpVKhTh4nUF5jeScP1qAWLPK8UuHFXfsEoUaDe31W4DP88jFXHpGDeMK14HQVZesArxpC69N9S3DcYECKGjhZZ",
+      "sha256": "abd52a70918c2bd8cc4af772ca8c68beaa575c7a2c370ca658ad4a0fbe8b6b79",
+      "original": 1113,
+      "inline": 1848,
+      "greedy": 1113,
+      "optimal": 1113,
+      "tables": 3,
+      "selected": 3
+    }
+  ],
+  "excluded": [
+    {
+      "id": "frlmh_1",
+      "reason": {
+        "InstructionError": [
+          1,
+          {
+            "Custom": 6001
+          }
+        ]
+      }
+    },
+    {
+      "id": "frlmh_2",
+      "reason": {
+        "InstructionError": [
+          1,
+          {
+            "Custom": 6001
+          }
+        ]
+      }
+    },
+    {
+      "id": "nina_1",
+      "reason": {
+        "InstructionError": [
+          4,
+          {
+            "Custom": 6001
+          }
+        ]
+      }
+    }
+  ]
+}
