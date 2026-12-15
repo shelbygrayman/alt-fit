@@ -17,17 +17,19 @@ for(let i=0;i<7;i++){
   runsMs.push(Number((performance.now()-start).toFixed(3)));
   assert.deepEqual(actual,reference);
 }
-const totals={current:0,proposed:0,aboveBoth:0,base64FalseRejections:0};
+const totals={current:0,proposed:0,aboveBoth:0,base64FalseRejections:0,proposedBase64FalseRejections:0};
 for (const [i,r] of reference.entries()) {
   assert.equal(r.bytes,sizes[i]);
+  assert.equal(inputs[i].length,4*Math.ceil(sizes[i]/3));
   assert.equal(r.current.fitsSize,sizes[i]<=4096);
   assert.equal(r.proposedSIMD0742.fitsSize,sizes[i]<=8192);
   if(r.current.fitsSize) totals.current++;
   if(r.proposedSIMD0742.fitsSize) totals.proposed++;
   else totals.aboveBoth++;
   if(r.current.fitsSize && inputs[i].length>4096) totals.base64FalseRejections++;
+  if(r.proposedSIMD0742.fitsSize && inputs[i].length>8192) totals.proposedBase64FalseRejections++;
 }
-assert.deepEqual(totals,{current:470,proposed:964,aboveBoth:36,base64FalseRejections:123});
+assert.deepEqual(totals,{current:470,proposed:964,aboveBoth:36,base64FalseRejections:123,proposedBase64FalseRejections:246});
 console.log(JSON.stringify({
   synthetic:true, node:process.version, count:reference.length, totals,
   corpusSHA256:createHash('sha256').update(JSON.stringify(inputs)).digest('hex'),
