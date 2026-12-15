@@ -1,8 +1,19 @@
 # alt-fit
 
-Find the smallest Solana v0 transaction you can build with the address lookup tables you already have. Run it locally before signing, or fail CI when even the best combination exceeds 1,232 bytes.
+Check the byte budget of a Solana transaction before signing. For v0, find the smallest combination of the lookup tables you already have. For v1, measure a complete encoded transaction and see how much space each instruction uses.
 
-[Solana Kit adapter](#solana-kit) · [1,000 signed transactions](#mainnet-benchmark) · [Interactive explorer](#explore-real-swaps)
+**Try either demo with Node 22 or newer.** No packages, wallet or RPC connection required.
+
+```sh
+git clone https://github.com/shelbygrayman/alt-fit.git
+cd alt-fit
+node alt-fit.mjs --demo
+node v1.mjs --demo
+```
+
+[v1 inspector](#solana-v1) · [Kit integration](#solana-kit) · [1,000 mainnet transactions](#mainnet-benchmark) · [Interactive explorer](#explore-real-swaps) · [Report a byte mismatch](https://github.com/shelbygrayman/alt-fit/issues/1)
+
+## Solana v0
 
 **One example** · The biggest table covers four accounts. Taking it first leaves two singletons. Two smaller tables cover all six accounts together.
 
@@ -13,19 +24,70 @@ Find the smallest Solana v0 transaction you can build with the address lookup ta
 | Pick the biggest useful table first | 1,256 | 24 over |
 | **alt-fit** | **1,228** | **4 free** |
 
-## Try it
-
-Node.js 22 or newer. No packages, RPC endpoint or wallet required.
+### Check your own v0 input
 
 ```sh
-git clone https://github.com/shelbygrayman/alt-fit.git
-cd alt-fit
-node alt-fit.mjs --demo
 node alt-fit.mjs --example > route.json
 node alt-fit.mjs route.json --json
 ```
 
 Use `-` to read JSON from stdin. Exit codes are `0` for a fit, `1` for oversized, `2` for invalid or unsupported input. The demo uses synthetic addresses and opaque data.
+
+## Solana v1
+
+Use a complete encoded transaction, including its signature slots. The inspector accepts a standard base64 string, a base64 RPC tuple, or a JSON `getTransaction` response using base64 encoding. The JavaScript API also accepts a Uint8Array. A bare message without its signature slots is incomplete.
+
+```sh
+node v1.mjs response.json
+node v1.mjs - < transaction.b64
+```
+
+```js
+import { inspectV1 } from './v1.mjs';
+const report = inspectV1(wireBytes);
+console.log(report.current.remaining, report.sizes, report.instructions);
+```
+
+The inspector counts decoded bytes, including the 42 byte header, inline addresses, configuration, instruction headers, account references, instruction data and signature slots. It checks lengths and references locally. It cannot verify account state, signatures, fee sufficiency, resource limits, wallet support or execution. A fit is only a size measurement.
+
+| Full transaction | Current v1 limit | Proposed SIMD 0742 |
+| --- | ---: | ---: |
+| 4,095 bytes | 1 free | 4,097 free |
+| 4,096 bytes | 0 free | 4,096 free |
+| 4,097 bytes | 1 over | 4,095 free |
+| 8,191 bytes | 4,095 over | 1 free |
+| 8,192 bytes | 4,096 over | 0 free |
+| 8,193 bytes | 4,097 over | 1 over |
+
+Only the current 4,096 byte limit controls the CLI result. Exit codes are `0` within that limit, `1` over and `2` for malformed or unsupported input. The [proposed 8,192 byte limit](https://solana.com/upgrades/doubling-transaction-sizes) is displayed separately for planning. v0 stays at 1,232. The six demo packets have synthetic instruction data and empty signature slots.
+
+### Compare the two formats
+
+The [SDK comparison](https://github.com/shelbygrayman/alt-fit/actions/runs/49520596067) uses [1,000 generated cases](bench.mjs) with seed 402. Both versions use the same payer, account roles and application instruction bytes. v0 uses the smallest available lookup table combination. v1 lists accounts inline and includes two explicit resource settings totalling eight bytes. The v0 sample uses no Compute Budget instructions. This compares packet sizes only. It does not demonstrate equivalent execution, wallet compatibility or a mainnet migration rate.
+
+**Kit 8.5.0 agreed on all 1,000 v1 sizes.** The v0 planner fit 624 inputs within 1,232 bytes. Kit encoded all 1,000 v1 inputs within 4,096 bytes. The largest v1 input was 2,915 bytes, so this comparison alone cannot test the upper boundary.
+
+```sh
+npm install --no-save --ignore-scripts @solana/kit@8.5.0
+CHECK_V1=1 node --test v1.test.mjs
+```
+
+The test checks Kit's serialized output, reported size and the digest of all ordered v0 and v1 size pairs against an independent [calculation from the wire layout](https://solana.com/uk/news/transaction-v1-and-the-alt-trade-off). Expected SHA256 is `b433568877e875e439fcf4c3f7cf909035f425c60a82b30dcf4c6321cb024783`. The separate [mainnet benchmark](#mainnet-benchmark) only covers v0.
+
+
+### Stress the limits
+
+Run `node v1-bench.mjs` to inspect another 1,000 synthetic layouts with payloads deliberately spread across both thresholds. The script varies the instruction data length, uses one signature slot and a single instruction, and checks decoded lengths against the original sizes. These are unsigned fixtures. This distribution is artificial.
+
+| Result | Packets |
+| --- | ---: |
+| Within 4,096 bytes | 470 |
+| Above 4,096 and within 8,192 | 494 |
+| Above both limits | 36 |
+
+A check against the length of the base64 string would have wrongly rejected **123 of the 470** within the current limit. A 4,096 byte transaction occupies 5,464 base64 characters.
+
+The local median for decoding and inspecting all 1,000 strings was 4.190 ms on Node 24.24.0. Seven batches took 19.334, 4.190, 3.968, 3.023, 5.627, 3.774 and 7.479 ms after one warmup. Generation, assertions and output are outside the timer. Timing varies by machine.
 
 ## Solana Kit
 
@@ -122,7 +184,7 @@ node replay.mjs transaction.json --input > observed.json
 
 Use the exported input for sizing only. The replay expects a standard compiled message without unused static keys, complete loaded addresses and the account limits below. Nothing is signed or broadcast.
 
-## Bring your own instructions
+## Bring your own v0 instructions
 
 Pass the **final** instruction list, including compute budget, setup, cleanup and any tips. Use a v0 payer, the uncompiled instruction objects and an ordered address array for each table. Keep the original table order within each array so index 0 stays index 0. Supply only tables and addresses available at the intended slot.
 
@@ -168,14 +230,14 @@ Compare `corpusSHA256`, `plansSHA256` and `overall` against [results.json](resul
 
 [Tests](alt-fit.test.mjs) · A separate wire-layout builder materializes byte buffers with placeholders for fixed-width fields. It tries every subset on all 1,000 inputs (251,888 subsets) and checks the minimum and each reported strategy. This is an offline length check. No live swaps or SDK benchmarks were run.
 
-## Why the search works
+## Why the v0 search works
 
 Within the 64-account scope, all account and lookup vector counts fit in one byte. Moving an eligible address from a static key to a lookup saves 31 bytes. Each table costs 34 bytes for its key and two counts. For any subset, the saving is therefore **31 × distinct covered accounts − 34 × used tables**. Order can change which table supplies a key. Empty tables can always be dropped.
 
 The planner keeps the payer, signers and invoked programs static. It merges roles across instructions, removes redundant subsets, seeds the search with greedy and prunes branches that cannot match the best saving. It rejects more than 20 remaining candidates to bound exponential work. The benchmark covers up to 10. Instruction data and account-reference lengths use compact-u16.
 
-## Scope
+## v0 planner scope
 
-Solana v0 only. Up to 64 distinct accounts, 12 signers and 64 top-level instructions. A fit measures packet size only. The tool cannot verify on-chain table contents, activation, instruction validity, compute costs, signatures or execution success. Confirm these independently. Solana v1 uses a different format.
+The lookup table optimizer supports v0 only. Up to 64 distinct accounts, 12 signers and 64 top-level instructions. A fit measures packet size only. The tool cannot verify on-chain table contents, activation, instruction validity, compute costs, signatures or execution success. Confirm these independently. Solana v1 uses a different format.
 
 [Solana wire format](https://solana.com/developers/docs/core/transactions/versioned-transactions) · [Transaction limits](https://solana.com/developers/docs/core/constants-reference) · [Lookup table trade-offs](https://solana.com/uk/news/transaction-v1-and-the-alt-trade-off)
