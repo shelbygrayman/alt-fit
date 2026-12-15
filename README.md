@@ -87,7 +87,14 @@ Run `node v1-bench.mjs` to inspect another 1,000 synthetic layouts with payloads
 | Above 4,096 and within 8,192 | 494 |
 | Above both limits | 36 |
 
-A check against the length of the base64 string would have wrongly rejected **123 of the 470** within the current limit. A 4,096 byte transaction occupies 5,464 base64 characters.
+A packet can fit even when its base64 text looks too long. Decode the string before counting bytes.
+
+| Byte budget | Characters at the limit | Packets that fit | Wrongly rejected by counting characters |
+| --- | ---: | ---: | ---: |
+| 4,096 bytes | 5,464 | 470 | 123 |
+| 8,192 bytes (proposed) | 10,924 | 964 | 246 |
+
+[GitHub Actions](https://github.com/shelbygrayman/alt-fit/actions/workflows/verify.yml) checks the same 1,000 inputs on Node 22 and 24. These counts describe the synthetic sample only.
 
 The local median for decoding and inspecting all 1,000 strings was 4.190 ms on Node 24.24.0. Seven batches took 19.334, 4.190, 3.968, 3.023, 5.627, 3.774 and 7.479 ms after one warmup. Generation, assertions and output are outside the timer. Timing varies by machine.
 
