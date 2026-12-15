@@ -2,6 +2,8 @@
 
 Check the byte budget of a Solana transaction before signing. For v0, find the smallest combination of the lookup tables you already have. For v1, measure a complete encoded transaction and see how much space each instruction uses.
 
+[**Open the live v0 explorer**](https://shelbygrayman.github.io/alt-fit/) · Try eight Jupiter swaps or open your own planner JSON. The file stays in your browser.
+
 **Try either demo with Node 22 or newer.** No packages, wallet or RPC connection required.
 
 ```sh
@@ -151,7 +153,7 @@ The sample covers a short interval across Solana programs. It includes only tran
 
 ## Explore real swaps
 
-Run `node visualise.mjs > AltFit.html` and open the resulting file in a browser. Select one of eight signed Jupiter swaps, change the byte allowance or open your own planner JSON. No server or network is needed. The slider adds a hypothetical number of wire bytes to each layout. It does not recompile an instruction.
+For an offline copy, run `node visualise.mjs > AltFit.html` and open the resulting file in a browser. Select one of eight signed Jupiter swaps, change the byte allowance or open your own planner JSON. No server or network is needed. The slider adds a hypothetical number of wire bytes to each layout. It does not recompile an instruction.
 
 **Mainnet replay · 22 April 2026** — All eight successful swaps matched their signed wire lengths. Seven were already as small as possible with the observed addresses. One went from **596 to 593 bytes** by dropping a table that supplied just one key. Greedy matched exact search on all eight. Three transactions would have exceeded 1,232 bytes with all addresses inline.
 
