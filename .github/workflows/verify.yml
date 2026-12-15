@@ -31,3 +31,25 @@ jobs:
           }
           console.log(actual.overall);
           JS
+      - name: Verify both v1 size budgets on 1000 synthetic packets
+        run: |
+          node v1-bench.mjs > stress.json
+          node <<'JS'
+          const assert = require('node:assert/strict');
+          const stress = require('./stress.json');
+          assert.equal(stress.corpusSHA256, '214e4c1394aa3917a90ff412a81c5c308e4c28490696f5a32bc82625cbe9ea8c');
+          const t = stress.totals;
+          const summary = [
+            '### Synthetic v1 packets',
+            '',
+            '| Byte limit | Within budget | Incorrectly rejected by counting base64 characters |',
+            '| --- | ---: | ---: |',
+            '| 4096 | ' + t.current + ' | ' + t.base64FalseRejections + ' |',
+            '| 8192 (proposed) | ' + t.proposed + ' | ' + t.proposedBase64FalseRejections + ' |',
+            '',
+            'The sample covers both boundaries. It does not estimate mainnet traffic.',
+            ''
+          ].join('\n');
+          console.log(summary);
+          require('node:fs').appendFileSync(process.env.GITHUB_STEP_SUMMARY, summary);
+          JS
