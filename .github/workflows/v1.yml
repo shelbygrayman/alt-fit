@@ -1,0 +1,26 @@
+name: Solana v1 wire comparison
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['v1.mjs', 'v1.test.mjs', 'bench.mjs', 'alt-fit.mjs', '.github/workflows/v1.yml']
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - run: npm install --no-save --ignore-scripts --no-audit --no-fund @solana/kit@8.5.0
+      - name: Compare actual SDK encodings to the reference digest
+        run: |
+          CHECK_V1=1 node --test v1.test.mjs | tee output.txt
+          grep -F 'b433568877e875e439fcf4c3f7cf909035f425c60a82b30dcf4c6321cb024783' output.txt >> "$GITHUB_STEP_SUMMARY"
+        shell: bash
